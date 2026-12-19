@@ -1,0 +1,570 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,letterpaper]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,textcomp}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,listings}
+\definecolor{ink}{RGB}{19,67,103}
+\usepackage[colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
+  pdftitle={Instability of the Kim--Kusner torus knots for the Mobius energy},
+  pdfauthor={Ali Uyar}]{hyperref}
+\usepackage{bookmark}
+\emergencystretch=2em
+\raggedbottom
+\clubpenalty=8000
+\widowpenalty=8000
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\calS}{\mathcal S}
+\newcommand{\calH}{\mathcal H}
+\newcommand{\calM}{\mathcal M}
+\newcommand{\calV}{\mathcal V}
+\title{\textbf{Instability of the Kim--Kusner torus knots}\\[3pt]
+\large Negative second variations of the M\"obius energy for $3\le p<q$}
+\author{Ali Uyar\\
+\small Independent Researcher, Austria\\
+\small \href{https://orcid.org/0009-0005-7490-8446}{ORCID 0009-0005-7490-8446}
+\quad $\cdot$ \quad \href{https://aliuyar.dev/math/kim-kusner-torus-knot-instability/}{aliuyar.dev}}
+\date{19 December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+For coprime $3\le p<q$, the orbit minimizing the M\"obius energy among
+the $(p,q)$-orbits in the round three-sphere admits a smooth variation of
+strictly negative second derivative. We vary the latitude by a single
+Fourier mode, using a mixed field instead for $(3,4)$. For $p\ge10$ we estimate
+the interaction between the two nearest strands and bound the remaining
+terms by the stationarity identity. For $3\le p\le9$ we give an integer
+interval certificate, including a uniform estimate for unbounded $q$.
+The stability question for $p=2$ is separate.
+\end{abstract}
+\noindent\small\textbf{MSC 2020.} 57K10, 49Q10. \quad
+\textbf{Keywords.} Torus knot, M\"obius energy, second variation.\par
+\noindent\textbf{Preprint and Lean sources.} \href{https://doi.org/10.5281/zenodo.25419116}{doi:\nolinkurl{10.5281/zenodo.25419116}} \quad $\cdot$ \quad \href{https://github.com/aliuyar1234/kim-kusner-torus-knot-instability-lean4}{Lean sources and C++20 certificate}.\par
+\noindent\textbf{Status.} Lean 4 proves the analytic reduction using standard axioms only; the finite interval check uses \texttt{native\_decide} and is independently verified by \texttt{check.cpp}. Independent human peer review is pending.\par\normalsize
+
+\section{Statement and conventions}
+Write $\mathbb T=\R/(2\pi\mathbb Z)$. For a smooth regular embedding
+$\gamma:\mathbb T\to S^3\subset\mathbb C^2$, put $s(t)=|\gamma'(t)|$ and
+\begin{equation}\label{energy}
+ E(\gamma)=\iint_{\mathbb T^2}\left(\frac{1}{|\gamma(x)-\gamma(y)|^2}
+     -\frac{1}{d_\gamma(x,y)^2}\right)s(x)s(y)\dd x\dd y.
+\end{equation}
+The first distance is the Euclidean chord in $\R^4$, the second the length
+of the shorter arc of $\gamma$. Pairs are ordered. The round circle has
+energy $4$. These are the conventions of Kim and Kusner
+\cite[pp.~2--4]{KK} and, in $\R^3$ with period one, of \cite[(1.5)]{BGRM}.
+Stereographic projection from a point off the curve preserves this energy
+\cite[p.~3]{KK}.
+
+\begin{theorem}\label{main}
+Let $3\le p<q$ be coprime integers. There is a unique minimizing radius
+$r>0$ in the family
+\[
+ \Gamma(r)(t)=\frac{(r e^{ipt},e^{iqt})}{\sqrt{1+r^2}}.
+\]
+At that radius there is a smooth family $\gamma_\eps$ of embeddings in
+$S^3$ with $\gamma_0=\Gamma(r)$, $E'(0)=0$ and $E''(0)<0$, where primes
+here denote derivatives along the family. In particular there are
+arbitrarily $C^2$-close smooth embeddings of the same ambient isotopy type
+with strictly smaller energy.
+\end{theorem}
+
+The family is exactly \cite[(3.2)]{KK}. The proof of their Theorem~1
+selects a radius by minimization. On p.~2 they conjecture a stable local
+minimum for $p=2$ or $q=2$, adding ``but is not a minimizer otherwise.''
+They do not specify a topology there. We prove local descent in the
+$C^2$ norm $\max_{0\le j\le2}\sup_t|\partial_t^j(\gamma_\eps-\gamma_0)|$,
+which also rules out a global minimum. Blatt et al.\ call the stability
+question open just after Corollary~1.7 in \cite[p.~5]{BGRM}. Their
+existence of other critical knots alone would not give this descent.
+Their range $|p|,|q|>2$ reduces to ours by conjugating or interchanging
+coordinates (the interchange replaces $r$ by $1/r$).
+Uniqueness within the radius family was suggested numerically
+\cite[p.~5]{KK}, \cite[\S1.2]{Lipton}; we prove it below.
+
+\section{Regularization and the radius variable}
+For any function of a midpoint $t$ and a separation $\theta$ write
+$\av{\cdot}$ for its mean over $t\in\mathbb T$. Subscripts $\pm$ indicate
+evaluation at $t\pm\theta/2$. Set
+$D=1-\gamma_+\cdot\gamma_-=|\gamma_+-\gamma_-|^2/2$, using the real
+scalar product. Then
+\begin{equation}\label{reg}
+ E(\gamma)=4+\pi\int_{-\pi}^{\pi}
+ \left(\av{\frac{s_+s_-}{D}}-\frac{1}{1-\cos\theta}\right)\dd\theta.
+\end{equation}
+Indeed, delete $|x-y|_{\mathbb T}<\delta$. At fixed $x$ let $L_0$ be the
+total length and $l_\pm$ the lengths from $x$ to $x\pm\delta$ on the two
+deleted half-arcs. Changing $y$ to arc length gives for the intrinsic term
+\[
+ \int_{\mathbb T}s(x)(l_+^{-1}+l_-^{-1}-4/L_0)\dd x
+ =4\pi/\delta-4+O(\delta),
+\]
+since $l_\pm=\delta s(x)\pm\delta^2 s'(x)/2+O(\delta^3)$ uniformly.
+The integral of $1/(2(1-\cos(x-y)))$ on the retained pairs is
+$2\pi\cot(\delta/2)=4\pi/\delta+O(\delta)$. Subtract this reference
+kernel and set $y=x+\theta$, $t=x+\theta/2$ to obtain \eqref{reg}.
+
+The difference inside \eqref{reg} is smooth across the diagonal, also in
+any smooth variation parameter near zero. Indeed,
+$(\gamma_+-\gamma_-)/\theta=\int_{-1/2}^{1/2}\gamma'(t+x\theta)\dd x$.
+Thus $\theta^2 s_+s_-/D$ extends smoothly as an even function of
+$\theta$ with value $2$, as does $\theta^2/(1-\cos\theta)$. The difference
+is smoothly divisible by $\theta^2$. The original difference in \eqref{energy}
+is bounded near the diagonal by the same argument: there the shorter arc
+has length $|\theta|\int_{-1/2}^{1/2}s(t+x\theta)\dd x$.
+Away from the diagonal use compactness and injectivity. Thus we may take
+Taylor coefficients under the integrals in \eqref{reg} without ever
+differentiating a shorter-arc cutoff.
+
+Write $\gamma=\Gamma(r)=(\sqrt A e^{ipt},\sqrt B e^{iqt})$, with
+$A=r^2/(1+r^2)$ and $B=1-A$. Define
+\begin{gather*}
+ L=Ap^2+Bq^2,\qquad a=Ap^2/L,\qquad b=Bq^2/L,\qquad h=p/q,\\
+ m=a+bh^2,\qquad \mu=L/q^2=h^2/m,\qquad U=1-\cos(p\theta),\quad V=1-\cos(q\theta),\\
+ u=U/h^2,\qquad v=V,\qquad d=au+bv,\qquad D=AU+BV=\mu d.
+\end{gather*}
+Here $L$ is squared speed. The change $r\mapsto b=q^2/(p^2 r^2+q^2)$
+is a bijection onto $(0,1)$, and $a=1-b$. The first term of the integrand
+in \eqref{reg} is $L/D=q^2/d$. Consequently
+\begin{equation}\label{stationarity}
+ \frac{\partial E}{\partial b}=\pi q^2\int_{-\pi}^{\pi} S\dd\theta,
+ \qquad S=\frac{u-v}{d^2},\qquad
+ \frac{\partial S}{\partial b}=\frac{2(u-v)^2}{d^3}.
+\end{equation}
+The energy is strictly convex in $b$: for instance $v=0<u$ at $2\pi/q$.
+It tends to infinity at both ends. As $b\downarrow0$, on the interval of
+length $\sqrt b$ just to the left of $2\pi/p$ we have
+$d\le C((\theta-2\pi/p)^2+b)\le 2Cb$ while the reference kernel stays
+bounded. As $b\uparrow1$ use $2\pi/q$ and $1-b$ instead. Elsewhere the
+integrand in \eqref{reg} is nonnegative since
+$1-\cos(n\theta)\le n^2(1-\cos\theta)$ for integers $n$.
+There is exactly one minimizing $b$, and at it $\int S=0$. In fact this
+radius argument also works for $p=2$.
+
+\section{A latitude mode and its second variation}
+Choose $\alpha\in(0,\pi/2)$ with $\cos\alpha=\sqrt A$. For a nonzero
+integer $k$ let $f(t)=\sqrt2\cos(kt)$ and take
+\begin{equation}\label{radial}
+ \gamma_\eps(t)=\big(\cos(\alpha+\eps f(t))e^{ipt},
+                        \sin(\alpha+\eps f(t))e^{iqt}\big).
+\end{equation}
+Put $\lambda=k/q$ and $w=1-\cos(k\theta)$.
+
+\begin{lemma}\label{radialformula}
+At a stationary radius, the coefficient of $\eps$ in the energy is zero and
+the coefficient of $\eps^2$ is
+\begin{equation}\label{H}
+ \frac{\pi q^2}{\mu}\int_{-\pi}^{\pi} H\dd\theta,\qquad
+ H=\frac{m(4-w)ab(u-v)^2}{d^3}
+     +\frac{\lambda^2}{d}-\frac{w}{d^2}+\frac{m w u v}{d^3}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Use $\Delta=q^2-p^2$, $c=\sqrt{AB}\Delta/L$, $D_*=BU+AV$,
+$R=\sqrt{AB}(V-U)/D$ and $Z=R-c$. Write $F=f_++f_-$, so that
+$\av{F}=0$ and $\av{F^2}=4-2w$. The squared speed has expansion
+\[
+ L+2\eps\sqrt{AB}\Delta f+\eps^2\big((A-B)\Delta f^2+(f')^2\big)
+ +O(\eps^3).
+\]
+The coefficients of $\eps$ in $s_{\eps,+}s_{\eps,-}/L$ and $D_\eps/D$
+are respectively $cF$ and $RF$. The means of their quadratic coefficients
+are respectively
+\[
+ (A-B)\Delta/L+k^2/L-c^2 w,\qquad
+ \big(D_*-D+(1-D_*)w\big)/D.
+\]
+For the latter, the quadratic term in $D_\eps$ is
+$(1-D)(f_+^2+f_-^2)/2-(1-D_*) f_+ f_-$. Expanding the quotient adds
+$(4-2w)RZ$ to the difference of the two means. The result, including
+the factor $L/D$, is
+\begin{equation}\label{completion}
+ \frac{L}{D}\left[\left(4c-\frac{A-B}{\sqrt{AB}}\right)Z
+ +(4-w)Z^2+\frac{k^2}{L}-w\frac{D-UV}{D^2}\right].
+\end{equation}
+Here $DD_*-AB(V-U)^2=UV$ and $c^2+2RZ=R^2+Z^2$.
+As $Z=\sqrt{AB}(p^2 V-q^2 U)/(LD)$, we have
+$Z/D=-\sqrt{AB}\,p^2 S/(L\mu^2)$. This term integrates to zero by
+\eqref{stationarity}. Substitution of $D=\mu d$,
+$Z^2=(m/\mu)ab(u-v)^2/d^2$ and $UV=h^2uv$ gives \eqref{H}.
+\end{proof}
+
+\subsection*{Choosing the mode}
+Let $n=\lfloor p/2\rfloor$. Take $k\equiv nq\pmod p$ with
+$-p/2<k\le p/2$ for $p\ge4$. For $p=3$ take the representative $-2$ or
+$-1$. Coprimality ensures $k\ne0$. The sign of $k$ only fixes notation.
+Split the $\theta$-circle into $p$ arcs centered at $2\pi i/p$, put
+$z=q(\theta-2\pi i/p)$ and reindex by $j\equiv qi\pmod p$. With
+$\phi_j=2\pi j/p$ and $T_0=\pi/h$, the data in sector $j$ are
+\begin{equation}\label{sectors}
+ |z|\le T_0,\qquad u=\frac{1-\cos(hz)}{h^2},\qquad
+ v=1-\cos(z+\phi_j),\qquad w=1-\cos(\lambda z+n\phi_j).
+\end{equation}
+Thus $\int S\dd\theta=q^{-1}\sum_j\int_{-T_0}^{T_0} S_j\dd z$, and
+likewise for $H$. Reflection $z\mapsto-z$ interchanges $j$ and $-j$
+modulo $p$. We must show that at stationarity the sum for $H$ is negative,
+except where we use a different variation. In the two sectors $j=\pm1$,
+the small separation $\phi_1$ in $v$ becomes nearly $\pi$ in $w$.
+This amplifies the negative term $-w/d^2$ while keeping $|k|$ small.
+
+\section{The two nearest strands suffice for \texorpdfstring{$p\ge10$}{p at least 10}}
+\begin{proposition}\label{large}
+For $p\ge10$ at the stationary radius, $\sum_j\int_{-T_0}^{T_0} H_j\dd z<0$.
+\end{proposition}
+\begin{proof}
+Put $s=\sqrt{ab}$ in this section. We have $s\le1/2$ and
+$s^3/a=b\sqrt{ab}\le3\sqrt3/16<1/3$ (maximize $b^3(1-b)$).
+By stationarity we may replace $H$ by
+\begin{equation}\label{shift}
+ G=H+4m(a-b)S
+ =\frac{4m+\lambda^2}{d}-\frac w{d^2}
+  -\frac{m\big((4-w)uv+w ab(u-v)^2\big)}{d^3}.
+\end{equation}
+The identity uses $ab(u-v)^2+(a-b)d(u-v)=d^2-uv$.
+We estimate the sum of integrals of $G$, multiplied by $s^3$.
+
+\paragraph{The central sector.}
+Here $u\ge v$: on $|z|\le\pi$ this follows by concavity of sine on
+$[0,\pi/2]$, and beyond that $u\ge u(\pi)\ge2$. Also
+$w\ge\lambda^2 u\ge\lambda^2 d$ by the same concavity and
+$w\le 1-\cos(hz/2)\le h^2u/2\le1$, since $|\lambda|\le h/2$.
+Write $g=u-v$. Then
+\begin{equation}\label{central}
+ G\le\frac{4a g}{d^2}+\frac{4w}{3d}.
+\end{equation}
+Indeed, $(\lambda^2 d-w)/d^2$ and $-mwabg^2/d^3$ are nonpositive. It suffices
+to bound $4(d^2-uv)+wuv=4a d g-4b v g+wuv$ by
+$4a d g+4w d^2/3$. If $b\ge1/4$, then $w\le4b$ and $uv=vg+v^2$.
+Otherwise $u\le4d/3$ and $v\le d$. Both bounds give \eqref{central}
+as $m\le1$.
+
+For $|z|\le2$, $g\le z^4/24$ and $u\ge v\ge z^2/3$, so $g/u^2\le3/8$.
+For $2\le|z|\le\pi$, $v\ge1$ and $g/u^2\le1/(4v)$ by $(u-2v)^2\ge0$.
+On the two outer intervals we use $g/u^2\le1/u$ and
+\begin{equation}\label{outer}
+ \int_{\pi\le|z|\le T_0}\frac{\dd z}{u}
+   =2h\cot(h\pi/2)\le4/\pi.
+\end{equation}
+Since $d\ge au$ and $w/d\le h^2/(2a)$, this gives
+\[
+ s^3\int_{-T_0}^{T_0}G_0\dd z
+ \le \frac{s^3}{a}\left(3\pi+\frac{16}{\pi}+\frac{4\pi}{3}\right)<7.
+\]
+
+\paragraph{Upper bound outside the central sector.}
+For $0<j<p$, on $[-\pi,\pi]$ we have
+$d\ge1-a\cos z-b\cos(z+\phi_j)$. The reciprocal of the latter
+integrates to $\pi/(s\sin(\phi_j/2))$. Indeed, put
+$f=a\cos z+b\cos(z+\phi_j)$, $g=-f'$, $c=2s\sin(\phi_j/2)>0$.
+Then $f^2+g^2=1-c^2$ and
+$z+2\arctan(g/(1+c-f))$ has derivative $c/(1-f)$.
+The outer intervals contribute at most $4/(\pi a)$ to $\int 1/d$ by
+\eqref{outer}.
+
+Let $H_N^{\rm harm}=\sum_{j=1}^N 1/j$. We use
+\[
+ \sum_{j=1}^{p-1}\frac{1}{\sin(\pi j/p)}
+ \le \frac{2p}{\pi}H_{p-1}^{\rm harm},\qquad
+ H_{p-1}^{\rm harm}\le 29p/100\quad(p\ge10).
+\]
+The first bound follows from $\sin x\ge x(\pi-x)/\pi$ on $[0,\pi]$:
+use $\sin x\ge x-x^3/6$ up to $\pi/2$ and reflect. The second follows
+by induction from $H_9^{\rm harm}<2.9$. Using $4m+\lambda^2\le17/4$,
+the central bound plus the first term of \eqref{shift} outside it,
+after multiplication by $s^3$, is at most
+\begin{equation}\label{positive}
+ 7+\frac{17}{4}\left(\frac p2 H_{p-1}^{\rm harm}+\frac{4p}{9}\right)
+ <\frac{88}{100}p^2.
+\end{equation}
+
+\paragraph{A negative contribution of order $p^3$.}
+Retain $-w/d^2$ just for $j=1,p-1$. Set
+$\chi=2\pi/p$, $\sigma=s\chi$, $\delta=\pi-n\chi\in\{0,\pi/p\}$.
+In sector $1$ take $z=\sigma y-b\chi$ with $|y|\le5$;
+$|z|\le7\pi/p\le T_0$. We have
+\begin{align*}
+ d&\le\tfrac12\big(az^2+b(z+\chi)^2\big)=\tfrac12\sigma^2(1+y^2),\\
+ w&=1+\cos(\lambda\sigma y-\delta-\lambda b\chi)
+ \ge 2-\tfrac12(\lambda\sigma y-\delta-\lambda b\chi)^2.
+\end{align*}
+First bound $w/d^2$ using $w\ge0$ and the upper bound on $d$.
+Then insert the lower bound on $w$. The odd term integrates to zero,
+$|\lambda\sigma|\le\pi/(2p)$ and $|\delta+\lambda b\chi|\le2\pi/p$.
+By reflection the magnitude retained is at least
+\begin{align}
+ 2s^3\int_{-T_0}^{T_0}\frac{w_1}{d_1^2}\dd z
+ &\ge \left(\frac p\pi\right)^3
+ \int_{-5}^5\frac{2-2\pi^2/p^2-\pi^2 y^2/(8p^2)}{(1+y^2)^2}\dd y\notag\\
+ &\ge p^3\left(\frac{1}{\pi^2}-\frac{1}{65\pi^3}-\frac{17}{16p^2}\right)
+ >\frac{88}{1000}p^3.\label{negative}
+\end{align}
+In fact the integrals of $1$ and $y^2$ against $(1+y^2)^{-2}$ here are
+$\arctan 5+5/26$ and $\arctan 5-5/26$. Both are at most $\pi/2$ and
+the first is at least $\pi/2-1/130$ by $\arctan(1/5)\le1/5$.
+The last strict inequality uses $3<\pi$ and $\pi^2<10$.
+All discarded off-center terms have the required sign. Comparing
+\eqref{positive} and \eqref{negative} proves the proposition.
+\end{proof}
+
+\section{A mixed variation for \texorpdfstring{$(3,4)$}{(3,4)}}
+For this pair use $f=\sqrt2\cos(2t)$ and $g=\sqrt2\sin(2t)$. Take
+$X=-1/4$, $Y=-11/16$ and
+\begin{equation}\label{mixedpath}
+ \calV=\big(\sqrt B e^{3it}(-f+iXg),\sqrt A e^{4it}(f+iYg)\big),
+ \qquad \gamma_\eps=\frac{\gamma+\eps\calV}{|\gamma+\eps\calV|}.
+\end{equation}
+Here $\gamma\cdot\calV=0$ and
+$\gamma'\cdot\calV'=\sqrt{AB}(7+2(3X+4Y))f=0$.
+The squared norms of the Fourier coefficients of $\calV$ in $\mathbb C^2$
+are
+\[
+ c_1=9B/32,\qquad c_5=25B/32,\qquad c_2=729A/512,\qquad c_6=25A/512,
+\]
+and zero otherwise. Write $y=1-\cos\theta$, $P_i=(1-\cos(i\theta))/y$,
+$F=AP_3+BP_4$, $D=yF$, and
+\[
+ \widehat P_i=(P_i-i^2)/y,\quad
+ \widehat F=A\widehat P_3+B\widehat P_4,\quad R=y(10y^2-30y+21)/4.
+\]
+The quotients have polynomial extensions. Use $B=9b/(16-7b)$, $L=9+7B$.
+
+\begin{lemma}\label{mixedformula}
+The linear energy coefficient of \eqref{mixedpath} is zero. The quadratic
+coefficient is $2\pi^2\calM$, where
+\begin{equation}\label{mix}
+ \calM=\frac1\pi\int_0^\pi\left[
+  \frac{\sum_i c_i(i^2\widehat F-L\widehat P_i)}{F^2}
+        +\frac{4LAB y R^2}{F^3}\right]\dd\theta.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The quadratic term of the normalized curve is $-|\calV|^2\gamma/2$.
+Since speed has zero linear term, the mean quadratic term in the speed
+product is $\av{|\calV'|^2-L|\calV|^2}=\sum_i c_i(i^2-L)$.
+The mean quadratic term in $D_\eps$ is
+$(1-D)\av{|\calV|^2}-\av{\calV_+\cdot\calV_-}=\sum_i c_i(yP_i-D)$.
+These two terms in the quotient contribute
+$\sum_i c_i(i^2 D-LyP_i)/D^2$, the first term of \eqref{mix}.
+
+The linear coefficient in $D_\eps$ is
+\[
+ 2\sqrt{2AB}\cos(2t)\left[(V-U)\cos\theta+
+         (X\sin(3\theta)+Y\sin(4\theta))\sin\theta\right].
+\]
+In this bracket the coefficients of $y$ and $y^2$ are $7+6X+8Y$ and
+$-35-19X-44Y$ by the multiple-angle formulas. We chose $X,Y$ to cancel
+both: the first condition makes the linear speed change zero, the second
+improves the order of vanishing at $\theta=0$. The bracket is then exactly
+$y^2R$. Thus the linear coefficient has zero mean and mean square $4AB y^4 R^2$.
+Multiplying the latter by $L/D^3$ gives the other term. Use evenness in
+\eqref{reg} to obtain the stated factor.
+\end{proof}
+
+\section{A finite certificate for all \texorpdfstring{$3\le p\le9$}{3 to 9}}
+Use the one-sided sums
+$\calS=\sum_j\int_0^{T_0} S_j\dd z$ and
+$\calH=\sum_j\int_0^{T_0} H_j\dd z$ from \eqref{sectors}.
+Set $\mathcal D=\calH$ except for $(3,4)$, where $\mathcal D=\calM$.
+The stationarity equation is $\calS=0$. We enclose its root between
+two rational numbers and prove negativity on the entire interval.
+This avoids having to isolate the root to high precision.
+
+\begin{samepage}
+\begin{lemma}\label{finite}
+For each pair with $3\le p\le9$ one has
+$\calS(b_-)<0<\calS(b_+)$ and $\mathcal D(b)<0$ throughout
+$[b_-,b_+]$, with these rational endpoints and subdivisions:
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Pair & $1000b_-$ & $1000b_+$ & $1000\,\Delta b$\\
+\midrule
+$(3,4)$ & 440 & 450 & 1\\
+$p=3,\ q>4$ & 360 & 460 & 2\\
+$4\le p\le9$ & 360 & 550 & 10\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{lemma}
+\end{samepage}
+\begin{proof}[Proof by integer interval arithmetic]
+We give the bounds, the finite loops and their full implementation in
+Appendix~\ref{source}. No approximation to the minimizing radius is input.
+
+\paragraph{Covering the parameters.}
+For each reduced residue $i=1,\ldots,p-1$ of $q$ modulo $p$, compute $k$
+from $i$. Check $q=i+\ell p$ for $\ell=1,\ldots,7$ individually. For all other
+$q$ of this residue use $0<h\le1/8$, with $\lambda=hk/p$. Split $[0,1/8]$
+into 16 equal closed intervals for $p=3$, four otherwise. These 182
+individual pairs and 128 boxes cover all possibilities: the data in
+\eqref{sectors} depend only on $p,k,h$.
+We integrate up to $\pi T$ where $T=q/p$ for individual pairs and $T=8$
+on the tail. The limiting case $h=0$ can be included on this compact piece
+using $u=z^2/2$.
+
+\paragraph{The omitted integral.}
+On $R_0=8\pi\le z\le T_0$ one has
+$u\ge2z^2/\pi^2\ge128\ge v$, by concavity of sine. Thus
+\begin{equation}\label{tailest}
+ 0\le S\le\frac{1}{a^2u},\qquad
+ H\le\left[\frac{m}{a^2}\left(4b+\frac{2}{64a}\right)
+          +\frac{\lambda^2}{a}\right]\frac{1}{u}.
+\end{equation}
+Use $d\ge au$, $(u-v)^2\le u^2$, $wv\le4$ and drop $-w/d^2$.
+The integral of $1/u$ from $R_0$ to $T_0$ is
+\[
+ h\cot(h R_0/2)\le\frac{2}{R_0}\left(1-\frac{(h R_0)^2}{12}\right).
+\]
+Indeed $(3-x^2)\sin x-3x\cos x$ starts at zero with derivative
+$x(\sin x-x\cos x)\ge0$ on $[0,\pi/2]$. Multiply by $p$ for the sectors.
+Use zero as the omitted lower bound for $\calS(b_+)$.
+
+\paragraph{Compact part.}
+For each parameter box use the same uniform subdivision of $[0,T]$ in
+$t=z/\pi$ for all $j$. Take $N=1+\lfloor \rho T^+\rfloor$ cells, where
+$T^+$ is the computed upper endpoint for $T$ and $\rho=1024$ for $p=3$,
+$256$ otherwise. Enclose each integrand on the
+\emph{entire} closed cell and on the entire applicable parameter interval,
+sum, and multiply by $\pi T/N$. Test $S$ at the two endpoints in $b$;
+test $H$ on the intervals of width $\Delta b$ in Lemma~\ref{finite}.
+The mixed test instead averages over 32768 equal cells in $\theta/\pi$
+on $[0,1]$. Use \eqref{mix}, with $P_0=0$, $P_1=1$ and
+$P_{i+1}=2+2(1-y)P_i-P_{i-1}$ (the code uses the factored polynomials).
+Near zero compute $\widehat P_{i+1}=2\widehat P_i-\widehat P_{i-1}-2P_i$
+starting from $\widehat P_0=\widehat P_1=0$.
+
+\paragraph{Removing the diagonal cancellation.}
+Let $s=z^2/2$, and write
+\[
+ 1-\cos x=\frac{x^2}{2}\left(1-\frac{x^2}{12}\mathcal T(x)\right),
+ \quad E_\xi=\frac{\xi^2}6\mathcal T(\xi z),\quad U_\xi=1-s E_\xi.
+\]
+Use $u=s U_h$ everywhere. For $j=0$ on cells near $z=0$ use also
+$v=sU_1$, $w=\lambda^2s U_\lambda$. With $d_0=aU_h+bU_1$ and
+$e=E_1-E_h$ the exact expressions are
+\begin{align*}
+ S&=e/d_0^2,\\
+ H&=m(4-w)ab s e^2/d_0^3
+ +\frac{\lambda^2}{d_0^2}\left(E_\lambda-E_h-be+
+             m U_\lambda U_h U_1/d_0\right).
+\end{align*}
+These formulas apply through zero. The implementation uses them when the
+upper endpoint of the $t$ enclosure is at most $1/2$; elsewhere it checks
+positivity of every denominator directly.
+
+\paragraph{Rounding and transcendental bounds.}
+Endpoints are integers in units of $1/Q$, $Q=2^{32}$. Use
+$13493037704< Q\pi<13493037705$ (for example, apply the alternating
+series through degree 21 with next-term error to
+$\pi=16\arctan(1/5)-4\arctan(1/239)$).
+Addition and subtraction are exact. For multiplication take the four
+endpoint products and round the extrema outwards. For reciprocation check
+strict positivity and use floor and ceiling of $Q^2$ divided by the
+opposite endpoints. In \texttt{C++20}, signed right shift rounds towards
+$-\infty$. Products use signed 128-bit integers; the stored endpoints
+have magnitude below $2^{62}$. The code checks this bound on interval
+results and uses no floating point.
+
+For $|x|\le4$, enclose $\mathcal T(x)$ by starting with $[0,1]$ and
+replacing $t$ by $1-x^2 t/((j-1)j)$ for $j=22,20,\ldots,6$.
+The start encloses the remaining alternating factor
+$1-x^2/(23\cdot24)+\cdots$ since successive term magnitudes decrease.
+The routine for $1-\cos(\pi t)$ subtracts an integer from $t$, applies
+this bound and uses parity. Each use checks $|x|\le4$.
+
+\paragraph{Arithmetic results.}
+These are lower bounds in thousandths, rounded down after taking the
+minimum over boxes and, in the last column, over $b$-intervals. A box is
+one pair or one combination of residue and $h$-interval.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$p$ & Boxes & $-1000\calS(b_-)$ & $1000\calS(b_+)$ & $-1000\mathcal D$\\
+\midrule
+3 & 46 & 68 & 69 & 98\\
+4 & 22 & 459 & 3927 & 5377\\
+5 & 44 & 1878 & 4699 & 17039\\
+6 & 22 & 3462 & 5476 & 47912\\
+7 & 66 & 5172 & 6250 & 81012\\
+8 & 44 & 6983 & 7014 & 141874\\
+9 & 66 & 8871 & 7751 & 205824\\
+\bottomrule
+\end{tabular}
+\end{center}
+All entries in the last three columns are positive, as required.
+\end{proof}
+
+\section{Conclusion}
+\begin{proof}[Proof of Theorem~\ref{main}]
+Section~2 gives the unique radius. For $p\ge10$ use
+Proposition~\ref{large} and Lemma~\ref{radialformula}. For $3\le p\le9$,
+\eqref{stationarity} gives $\partial_b E=2\pi q\calS$. Thus
+Lemma~\ref{finite} brackets the minimizing $b$. The same lemma gives
+negative quadratic coefficient $2\pi q\calH/\mu$ for \eqref{radial}, or
+$2\pi^2\calM$ for \eqref{mixedpath} in the exceptional pair. Both linear
+coefficients vanish, so every sufficiently small nonzero $\eps$ lowers
+the energy.
+
+The starting curve is regular and injective by coprimality. Both families
+are smooth into $S^3$ and converge in every $C^j$ norm. Embeddings of a
+compact manifold are open in $C^1$ (local injectivity by projection on a
+tangent direction, and compact separation away from the diagonal).
+Consequently the whole small parameter segment is an isotopy; it extends
+to an ambient isotopy by \cite[Ch.~8]{Hirsch}. Choosing $\eps$ small enough
+gives any prescribed $C^2$ tolerance. A fixed stereographic pole away from
+the initial curve stays off all these curves for small $\eps$.
+\end{proof}
+
+\newpage
+\paragraph{Formal verification.}
+The accompanying Lean~4.37 project starts from \eqref{energy}.
+It proves uniqueness of the radius, descent for $p\ge10$, and the
+implication from one closed Boolean equality to descent for all the pairs
+in Theorem~\ref{main}, using only the standard axioms.
+\texttt{Audit.lean} spells out the latter statement, including ambient
+isotopy, without project definitions in the conclusion.
+
+The Boolean checks the signs of Lemma~\ref{finite} using a second interval
+implementation with unbounded integers, scale $2^{26}$ and cosine bounds
+of degrees 16 and 18. The Lean proof covers the interval operations and
+their relation to the integrals. Only the evaluation of the Boolean in
+\texttt{Native.lean} uses \texttt{native\_decide}, which trusts the Lean
+compiler and runtime and records one additional axiom. The short program
+in Appendix~\ref{source} checks the signs separately and supplies the
+numerical margins in the table. Neither program calls the other.
+The accompanying \texttt{README.md} gives commands for both checks and
+for replaying the reduction with independent type checkers.
+
+\paragraph{Provenance and scope.}
+AI assistance contributed to the argument, formalization, computations
+and exposition. Independent human review is pending.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{BGRM} S.~Blatt, A.~Gilsbach, P.~Reiter and H.~von der Mosel,
+\emph{Stability of knot equivalence at low regularity, and symmetric critical knots
+for the M\"obius energy}, \href{https://arxiv.org/pdf/2512.02998v1}{arXiv:2512.02998v1} (2025).
+\bibitem{Hirsch} M.~W.~Hirsch, \emph{Differential Topology},
+Graduate Texts in Mathematics 33, Springer, 1976.
+\bibitem{KK} D.~Kim and R.~Kusner,
+\href{https://www.emis.de/ft/52036}{\emph{Torus knots extremizing the M\"obius energy}},
+Experimental Mathematics \textbf{2} (1993), no.~1, 1--9,
+\href{https://doi.org/10.1080/10586458.1993.10504264}{DOI 10.1080/10586458.1993.10504264}.
+\bibitem{Lipton} M.~Lipton,
+\emph{Complex methods in the asymptotics of M\"obius energy integrals of helix curves},
+\href{https://arxiv.org/abs/2605.12815}{arXiv:2605.12815} (2026).
+\end{thebibliography}
+
+\appendix
+\section{Reproducible certificate}\label{source}
+Use the supplied \texttt{check.cpp}, reproduced below. With GCC on a 64-bit system use
+\texttt{g++ -std=c++20 -O3 check.cpp -o check} and run \texttt{./check}.
+The program checks the signs before it rounds the reported bounds.
+\lstinputlisting[basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,
+  upquote=true,showstringspaces=false,breaklines=true,language=C++,keywordstyle=\color{ink}]{check.cpp}
+\end{document}
