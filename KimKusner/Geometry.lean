@@ -25,7 +25,7 @@ def Knot (γ : ℝ → Space) : Prop :=
   ContDiff ℝ ∞ γ ∧ Function.Periodic γ (2*π) ∧ (∀ t, ‖γ t‖ = 1 ∧ deriv γ t ≠ 0) ∧
     ∀ t s, γ t = γ s → ∃ n : ℤ, (n:ℝ)*(2*π) = t-s
 
-def C2Close (δ : ℝ) (γ η : ℝ → Space) : Prop :=
+def C2Close {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (δ : ℝ) (γ η : ℝ → E) : Prop :=
   ∀ t ∈ Icc (-π) π, dist (γ t) (η t) < δ ∧ dist (deriv γ t) (deriv η t) < δ ∧
     dist (deriv (deriv γ) t) (deriv (deriv η) t) < δ
 

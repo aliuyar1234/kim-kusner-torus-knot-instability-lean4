@@ -1,10 +1,10 @@
-> **Preprint DOI:** [10.5281/zenodo.25419116](https://doi.org/10.5281/zenodo.25419116) · **PDF:** [PAPER.pdf](PAPER.pdf) · **Web page:** https://aliuyar.dev/math/kim-kusner-torus-knot-instability/
+# Instability of the Kim–Kusner torus knots (`v2.0.0`)
 
-# Instability of the Kim–Kusner torus knots
+**Preprint:** [PAPER.pdf](PAPER.pdf) ([PAPER.tex](PAPER.tex)) · **DOI (v2.0.0):** [10.5281/zenodo.25438922](https://doi.org/10.5281/zenodo.25438922) ([v1.0.0](https://doi.org/10.5281/zenodo.25419116)) · **Web:** [aliuyar.dev](https://aliuyar.dev/math/kim-kusner-torus-knot-instability/)
 
-**Yes.** For every coprime pair `3 ≤ p < q`, the minimizing radius in the stated family is unique. At that radius an explicit smooth variation has zero first and strictly negative second energy derivative. Every sufficiently small nonzero parameter gives a smooth embedding of the same knot type and lower energy. The stability question for `p = 2` is separate.
+**Yes.** For every coprime pair `3 ≤ p < q`, the minimizing radius in the family is unique. At that radius an explicit smooth variation has zero first and strictly negative second energy derivative. Every sufficiently small nonzero parameter gives a smooth embedding of the same knot type and lower energy. This holds in S³ and after stereographic projection from any fixed pole off the initial orbit. The stability question for `p = 2` is separate.
 
-This is a computer-assisted proof for independent review. Read the [manuscript (PDF)](PAPER.pdf), its [LaTeX source](PAPER.tex) or the [precise statement in Lean](Audit.lean). The [short C++ certificate](check.cpp) in the paper and the Lean computation are **separate implementations**. Neither uses a numerical solution of the radius equation.
+Read the [manuscript](PAPER.pdf), [LaTeX source](PAPER.tex) or [statement with all definitions expanded](Audit.lean). **The Lean kernel checks the full result**, including the finite computation, with just the three standard axioms. The [short C++ certificate](check.cpp) in §6 and the Lean proof in §8 use different meshes. Neither needs a numerical solution of the radius equation.
 
 ## Which question this answers
 
@@ -29,79 +29,76 @@ pdflatex -halt-on-error -output-directory=build PAPER.tex
 
 For `3 ≤ p ≤ 9`, the 310 boxes consist of 182 individual pairs below `q = 8p` and 128 closed intervals of `h = p/q` grouped by reduced residue. They cover **unbounded q**: §6 bounds the omitted integral starting at `8π`. The test for `(3,4)` uses the mixed field of §5. For `p ≥ 10` the estimate of §4 uses no grid.
 
-## Reproduce the Lean checks
+## Reproduce the full Lean proof
 
-Lean and mathlib are pinned to 4.37.0. With `elan` installed, run:
-
-```sh
-lake exe cache get KimKusner
-lake build
-lake env lean Audit.lean
-```
-
-`Audit.lean` expands the question using only Lean and mathlib in the conclusion. It also prints the axiom dependencies. The library uses only `propext`, `Classical.choice` and `Quot.sound` for these results:
-
-| Theorem in `KimKusner` | What it checks |
-| --- | --- |
-| `energy_eq_mobius` | The original shorter-arc integral equals the circle-subtracted integral. |
-| `unique_radius` | Existence and uniqueness for coprime `2 ≤ p < q`. |
-| `negative_variation_large`, `knots_large` | A strictly negative second derivative and the requested descent for `p ≥ 10`. |
-| `Path.expansion`, `Mixed.expansion` | Taylor coefficients for the two actual families, including the mixed field for `(3,4)`. |
-| `Compute.sound` | The Boolean verifier implies all uniform real bounds used for the small windings. |
-| `knots_of_verify` | Descent for **all** requested pairs conditional only on `Compute.verify = true`. |
-
-### Reduction: three standard axioms
-
-Both statements take `KimKusner.Compute.verify = true` as their only numerical hypothesis. The last two `#print axioms` results from `Audit.lean` were:
-
-```text
-'KimKusner.knots_of_verify' depends on axioms: [propext, Classical.choice, Quot.sound]
-'originalQuestion' depends on axioms: [propext, Classical.choice, Quot.sound]
-```
-
-### Final theorem: one additional axiom from `native_decide`
-
-`lake build` does **not** evaluate that last Boolean. To discharge it, use the following additional commands on Linux. The shared library is built from `KimKusner/Compute.lean` by Lake. Evaluating the full grid can take tens of minutes on a CPU; loading this library already initializes the Boolean.
-
-```sh
-lake build +KimKusner.Compute:dynlib
-lake env lean --load-dynlib=.lake/build/lib/lean/KimKusner_KimKusner_Compute.so Native.lean
-```
-
-[Native.lean](Native.lean) applies `native_decide` to that one closed computation, then proves `KimKusner.instability` with no numerical hypothesis. The run took about 21 CPU minutes. Lean 4.37.0 printed:
-
-```text
-'KimKusner.checked' depends on axioms: [checked._native.native_decide.ax_1_1]
-'KimKusner.instability' depends on axioms: [propext, Classical.choice, Quot.sound, checked._native.native_decide.ax_1_1]
-```
-
-**The final theorem trusts Lean's compiler and runtime.** `checked._native.native_decide.ax_1_1` records the result of the computation. The kernel replay using only the three standard axioms covers the reduction and the unconditional result for `p ≥ 10`.
-
-The C++ program is not linked into Lean. It uses scale 2³² and cosine bounds of degrees 20 and 22; Lean uses unbounded integers, scale 2²⁶ and degrees 16 and 18. They need only agree on the signs.
-
-## Review map
-
-- `Geometry`, `Arc`, `Regularization`: coordinates, speed, shorter arcs, the diagonal and regularity. Division at zero in Lean assigns a value on a null set. The proof establishes integrability and uses smooth extensions when differentiating.
-- `Radius`, `Minimizer`, `Knots`: the speed share, stationarity and the bijection back to positive radii. `Displacement` and `Ambient` extend a small displacement to a level-preserving homeomorphism of `[0,1] × S³`. The conclusion also gives a smooth path of embeddings. `C2Close` bounds all three orders separately on one closed period, equivalent by compactness to the maximum of the three sup norms.
-- `Variation`, `Taylor`, `Expansion`, `Latitude`, `Average`, `Descent`: the latitude variation. `Kernel`, `Sectors`, `Central`, `OffCenter`, `Window`, `Large`, `Circle`: the analytic sign estimate and the change of variables. `Projection`, `Sidebands`, `Panel`, `Mixed`: the exceptional variation.
-- `Grid`, `Small`, `Certificate`: integral comparison, the tail and the residue cover. `Compute`, `Interval`, `Cosine`, `Cell`, `PanelBound`, `Sums`, `Tests`, then `KimKusner.lean`: from integer endpoints and verified cosine inequalities to the real grid conditions.
-
-## Independent checks of the reduction
-
-`leanchecker` replays all 37 library modules. The other checks use an export of three theorems and their transitive dependencies. These checks exclude `Native.lean` and cannot establish the Boolean by themselves.
+Lean and mathlib are pinned to 4.37.0. With `elan` installed, run from this directory:
 
 ```sh
 export LEAN_NUM_THREADS=1
-lake env leanchecker --verbose KimKusner
+lake exe cache get KimKusner
+lake build
+lake env lean -o .lake/build/lib/lean/Audit.olean Audit.lean
+```
+
+`lake build` includes the finite proof. Allow time for `KimKusner.Checked` (about 14 minutes on one CPU in the reference run). No custom shared library, C++ output or `native_decide` is required. The last command checks the expanded statement and prints the axiom dependencies. Here is the end of its output:
+
+```text
+'KimKusner.Exact.checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+KimKusner.instability {p q : ℕ} {r : ℝ} (hp : 3 ≤ p) (hpq : p < q) (hc : p.Coprime q) (hr : 0 < r)
+  (hm : IsMinOn (fun x => KimKusner.energy (KimKusner.gamma p q x)) (Ioi 0) r) :
+  KimKusner.Unstable (KimKusner.gamma p q r)
+'KimKusner.instability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'originalQuestion' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+[The library theorem](KimKusner.lean) takes **any** positive minimizing radius. Its conclusion [Unstable](KimKusner/Transport.lean) gives one smooth family, the energy derivatives, and strict descent for all sufficiently small nonzero parameters. Fix any orthogonal frame whose stereographic pole misses the initial orbit, then any positive C² tolerance. The whole segment to the competitor stays within that tolerance in both spaces. The allowable parameter size can depend on the frame and tolerance.
+
+[The audit theorem](Audit.lean) `originalQuestion` assumes only `3 ≤ p`, `p < q` and `p.Coprime q`. Its statement uses only Lean and mathlib: it writes out the orbit, energy, minimization, embedding and C² conditions, both ambient isotopies, and strict energy inequalities. It includes existence and uniqueness. The standard pole `(0,0,0,1)` always works because the first complex coordinate is nonzero. Bounding orders 0, 1 and 2 pointwise by a strict tolerance on a closed period bounds their maximum sup norm by the same strict tolerance, by compactness.
+
+## Where to review the proof
+
+| Step | Lean entry points in `KimKusner` |
+| --- | --- |
+| Ordered pairs and shorter arcs (§2) | [Arc.integral_correction](KimKusner/Arc.lean), [energy_eq_mobius](KimKusner/Regularization.lean). The diagonal is a null set. The proof establishes integrability and differentiates a smooth extension. |
+| Unique radius (§2) | [orbit_deriv](KimKusner/Radius.lean), [strict_slope and unique_minimizer](KimKusner/Minimizer.lean), [unique_radius](KimKusner/Knots.lean). The speed share maps positive radii bijectively to `(0,1)`. |
+| Latitude mode (§§3–4) | [Path.expansion](KimKusner/Descent.lean), [Weights.sum_shifted_neg](KimKusner/Large.lean), [negative_variation_large and knots_large](KimKusner/Knots.lean). For `p ≥ 10`, the two nearest strands suffice. |
+| Mixed field (§§5, 8) | [Mixed.expansion](KimKusner/Mixed.lean) and [Mixed.negative](KimKusner/Comparison.lean). For `(3,4)` the response lies strictly below a function of mean zero throughout `0.44 ≤ b ≤ 0.45`. Three polynomial identities prove the comparison. |
+| Smooth ambient isotopy (§7) | [Displacement](KimKusner/Displacement.lean), [Ambient.near_id](KimKusner/Perturbation.lean), [Ambient.extend](KimKusner/Ambient.lean). A diffeomorphism of ℝ × ℝ⁴ preserves time and radius, fixes the chosen pole and transports the whole segment. It restricts to ℝ × S³. |
+| Stereography (§§2, 7) | [Stereo.energy_proj](KimKusner/Stereographic.lean) uses the chord identity, speed factor and **integrated** intrinsic correction. [Stereo.motion](KimKusner/Conjugation.lean) conjugates the motion and inverse. [NegativeVariation.unstable](KimKusner/Transport.lean) transfers the derivatives, C² bounds and strict descent. |
+
+### How the kernel checks the small windings
+
+[Exact](KimKusner/Exact.lean) uses unbounded natural numbers, scale 10¹² and Taylor bounds of degrees 18 and 20. It covers 66 individual pairs and 40 strips in `h = p/q`, including arbitrarily small positive `h`. The cutoff is `10π` for `p = 3` and `3π` otherwise. There are 725,504 weighted cell bounds, counting the two slope tests and the latitude bands separately. The mixed field needs only the two slope tests on this mesh.
+
+- [Exact.entry_bound](KimKusner/Entry.lean) bounds each integrand on a whole cell and band. [Mesh](KimKusner/Mesh.lean) sums the cells. [Margins](KimKusner/Margins.lean) accounts for the omitted tail.
+- [Exact.Plan.signs](KimKusner/Tests.lean) turns passing integer tests into strict real bounds. [Certificate.coverage](KimKusner/Certificate.lean) selects a plan for every pair, by quotient and residue. [Grid.bracket](KimKusner/Small.lean) locates the minimizer. `knots_of_verify` reduces the theorem to `Exact.verify = true`.
+- [Exact.checked](KimKusner/Checked.lean) proves this last equality. A metaprogram proposes row totals. The kernel recomputes the rows by reduction, checks the sums with their tail bounds and proves that every plan passed. A wrong proposal cannot serve as an axiom.
+
+## Optional replays from proof exports
+
+After the build and audit, export the two final theorems and their dependencies. The following tools need to support Lean 4.37's export format. `leanchecker-paranoid` uses the default Lean kernel for this replay.
+
+```sh
+export LEAN_NUM_THREADS=1
 mkdir -p build
+lake env leanexport Audit -- originalQuestion KimKusner.instability > build/full.export
+lake env leanchecker-paranoid --from-export build/full.export
+```
+
+To check the reduction and its numerical premise separately, use the two exports below. The supplied Nanoda configuration reads `build/KK.export` and rejects any other axiom. Each invocation of `leanexport` replaces that file.
+
+```sh
 lake env leanexport KimKusner -- KimKusner.knots_of_verify KimKusner.unique_radius KimKusner.knots_large > build/KK.export
 lake env nanoda_bin nanoda.json
 lake env lean4lean --import build/KK.export
-lake env leanchecker-paranoid --from-export build/KK.export
+lake env leanexport KimKusner.Checked -- KimKusner.Exact.checked > build/KK.export
+lake env nanoda_bin nanoda.json
 ```
 
-These optional checks require tools compatible with Lean 4.37's export format. Nanoda 0.4.31 checked 48,333 declarations, allowing only the three standard axioms listed above. Lean4Lean reported 46,370 declarations on the same export. `leanchecker-paranoid` accepted it with the default Lean kernel.
+Nanoda checked 52,780 declarations for the reduction and 2,422 for `Exact.checked`. Lean4Lean reported 50,697 declarations for the reduction. These counts refer to the respective tools and exports, which have shared dependencies.
 
 ## Scope and provenance
 
-The sources checked through 19 December 2026 yielded no prior solution to this local question. This is not a priority claim. The search did not exhaust GitHub branches and issues, Zenodo, Palomar or concurrent work. AI assistance contributed to the mathematics, code, formalization and text. Independent human review is pending.
+This revises the [v1.0.0 release (19 December 2026)](https://github.com/aliuyar1234/kim-kusner-torus-knot-instability-lean4/releases/tag/v1.0.0). That version used `native_decide` for the last test and formalized a topological ambient isotopy in S³. This revision closes the finite computation in the kernel and proves smooth ambient isotopy and the stereographic conclusion in Lean. The paper's §6 table is a separate calculation: Lean proves the required signs by §8, without certifying the C++ implementation or its printed margins.
+
+AI assistance contributed to the argument, formalization, computations and exposition. Independent human review of the mathematics and the match to the original question is pending. No priority claim is made.

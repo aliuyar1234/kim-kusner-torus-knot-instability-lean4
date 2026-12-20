@@ -1,8 +1,2 @@
 .lake/
 build/
-__pycache__/
-*.pyc
-.DS_Store
-PAPER.aux
-PAPER.log
-PAPER.out

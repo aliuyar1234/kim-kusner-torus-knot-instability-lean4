@@ -13,16 +13,18 @@ namespace KimKusner
 open Real Set MeasureTheory intervalIntegral Filter Topology
 open scoped ContDiff
 
-def speed (γ : ℝ → Space) (x : ℝ) := ‖deriv γ x‖
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+def speed (γ : ℝ → E) (x : ℝ) := ‖deriv γ x‖
 
 /-- Length of the shorter of the arcs from x to x + θ, for -π ≤ θ ≤ π. -/
-def intrinsic (γ : ℝ → Space) (x θ : ℝ) := Arc.shorter (fun u => speed γ (x+u)) θ
+def intrinsic (γ : ℝ → E) (x θ : ℝ) := Arc.shorter (fun u => speed γ (x+u)) θ
 
 /-- Kim and Kusner's definition, using y = x + θ as the second point on the circle. -/
-def energy (γ : ℝ → Space) := ∫ x in -π..π, ∫ θ in -π..π,
+def energy (γ : ℝ → E) := ∫ x in -π..π, ∫ θ in -π..π,
   (1/‖γ (x+θ)-γ x‖^2 - 1/(intrinsic γ x θ)^2)*speed γ x*speed γ (x+θ)
 
-theorem partial_smooth {F : ℝ → ℝ → Space} (h : ContDiff ℝ ∞ F.uncurry) :
+theorem partial_smooth {F : ℝ → ℝ → E} (h : ContDiff ℝ ∞ F.uncurry) :
     ContDiff ℝ ∞ (fun z : ℝ × ℝ => deriv (F z.1) z.2) := by
   have hd : ContDiff ℝ ∞ (fun z : (ℝ × ℝ) × ℝ => F z.1.1 z.2) :=
     h.comp (f := fun z : (ℝ × ℝ) × ℝ => (z.1.1,z.2)) (by fun_prop)
@@ -36,9 +38,10 @@ variable {γ : ℝ → Space} {x t θ : ℝ} {F : ℝ → ℝ → Space}
 private lemma speed_smooth (h : Knot γ) : ContDiff ℝ ∞ (speed γ) :=
   (contDiff_infty_iff_deriv.mp h.1).2.norm ℝ (fun t => (h.2.2.1 t).2)
 
-private lemma speed_periodic (h : Knot γ) : Function.Periodic (speed γ) (2*π) := by
+private lemma speed_periodic {c : ℝ → E} (h : Function.Periodic c (2*π)) :
+    Function.Periodic (speed c) (2*π) := by
   intro t
-  rw [speed, ← deriv_comp_add_const, show (fun x => γ (x+2*π)) = γ from funext h.2.1]; rfl
+  rw [speed, ← deriv_comp_add_const, show (fun x => c (x+2*π)) = c from funext h]; rfl
 
 private lemma integral_translate {f : ℝ → ℝ} (h : Function.Periodic f (2*π)) (x : ℝ) :
     (∫ y in -π..π, f (y+x)) = ∫ y in -π..π, f y := by
@@ -138,23 +141,6 @@ theorem near_knots (hs : ContDiff ℝ ∞ F.uncurry) (h₀ : Knot (F 0))
       (hn _ _ (Ioc_subset_Icc_self hθ)))
     exact ⟨n,(sub_eq_zero.mp hz').symm⟩
 
-theorem chord_floor (h : Knot γ) : ∃ m : ℝ, 0 < m ∧ ∀ x ∈ Icc (-π) π, ∀ θ ∈ Icc (-π) π,
-    m*|θ| ≤ dist (γ (x+θ)) (γ x) := by
-  let f (y : ℝ × ℝ) := ‖sec γ (y.1+y.2/2) y.2‖
-  have hf : Continuous f := ((family_sec (const_family h)).continuous.comp
-    (f := fun y : ℝ × ℝ => (((0:ℝ),y.1+y.2/2),y.2)) (by fun_prop)).norm
-  have hπ : (0:ℝ) ∈ Icc (-π) π := ⟨neg_nonpos.mpr pi_pos.le,pi_pos.le⟩
-  obtain ⟨y,hy,hm⟩ := (isCompact_Icc.prod isCompact_Icc).exists_isMinOn
-    ⟨(0,0),hπ,hπ⟩ hf.continuousOn
-  have hn : 0 < f y := lt_of_le_of_ne (norm_nonneg _) (fun he =>
-    sec_ne h (abs_le.mpr hy.2) (y.1+y.2/2) (by change f y ^ 2 = 0; rw [← he,sq,zero_mul]))
-  refine ⟨f y,hn,fun x hx θ ht => ?_⟩
-  apply (mul_le_mul_of_nonneg_right (hm (show (x,θ) ∈ _ from ⟨hx,ht⟩)) (abs_nonneg θ)).trans
-  apply le_of_eq
-  rw [← sq_eq_sq₀ (mul_nonneg (norm_nonneg _) (abs_nonneg _)) dist_nonneg,
-    mul_comm,mul_pow,sq_abs,dist_eq_norm]
-  simpa only [diff,show x+θ/2+θ/2 = x+θ by ring,add_sub_cancel_right] using sec_sq γ (x+θ/2) θ
-
 private lemma smooth_num (hs : ContDiff ℝ ∞ F.uncurry) (h : Knot (F 0)) (ht : |θ| ≤ π) :
     ContDiffAt ℝ ∞ (fun y : (ℝ × ℝ) × ℝ => num (F y.1.1) y.1.2 y.2) ((0,t),θ) := by
   have hu := sec_ne h ht t
@@ -231,7 +217,7 @@ private lemma midpoint (h : Knot γ) :
   have hp : Function.Periodic (raw γ θ) (2*π) := by
     intro t
     simp only [raw,diff,show t+2*π+θ/2 = t+θ/2+2*π by ring,
-      show t+2*π-θ/2 = t-θ/2+2*π by ring, speed_periodic h _,h.2.1 _]
+      show t+2*π-θ/2 = t-θ/2+2*π by ring, speed_periodic h.2.1 _,h.2.1 _]
   simp_rw [regular_eq h hn]
   rw [integral_translate hp, ← intervalIntegral.integral_div]
   apply integral_congr
@@ -241,30 +227,34 @@ end Regularization
 
 open Regularization
 
-theorem energy_eq_mobius {γ : ℝ → Space} (h : Knot γ) : energy γ = mobius γ := by
+/-- The shorter-arc correction depends on the new speed. Integrate it separately
+before comparing curves with identical chord densities in different dimensions. -/
+theorem energy_of_chords {γ : ℝ → Space} (h : Knot γ) {c : ℝ → E}
+    (hc : Function.Periodic c (2*π)) (hs : ContDiff ℝ ∞ (speed c)) (hp : ∀ x, 0 < speed c x)
+    (heq : ∀ x y, speed c y*speed c x/‖c y-c x‖^2 = speed γ y*speed γ x/‖γ y-γ x‖^2) :
+    energy c = mobius γ := by
   have hπ := neg_le_self pi_pos.le
-  have hs := speed_smooth h
-  have hp (x : ℝ) : 0 < speed γ x := norm_pos_iff.mpr (h.2.2.1 x).2
-  have ht : 0 < Arc.total (speed γ) := intervalIntegral.integral_pos (neg_lt_self pi_pos)
+  have ht : 0 < Arc.total (speed c) := intervalIntegral.integral_pos (neg_lt_self pi_pos)
     hs.continuous.continuousOn (fun y _ => (hp y).le) ⟨π,right_mem_Icc.mpr hπ,hp π⟩
-  have he (x : ℝ) : (∫ θ in -π..π, (1/‖γ (x+θ)-γ x‖^2 - 1/(intrinsic γ x θ)^2)*speed γ x*speed γ (x+θ))
-      = 4*speed γ x/Arc.total (speed γ)+(∫ θ in -π..π, regular γ x θ) := by
-    let s (t : ℝ) := speed γ (x+t)
-    have h₀ : s 0 = speed γ x := by simp [s]
-    have hl : Arc.total s = Arc.total (speed γ) := by
-      unfold Arc.total s; simp_rw [add_comm x]; exact integral_translate (speed_periodic h) x
-    obtain ⟨hi,hc⟩ := Arc.integral_correction (show ContDiff ℝ ∞ s from hs.comp (by fun_prop))
+  have he (x : ℝ) : (∫ θ in -π..π, (1/‖c (x+θ)-c x‖^2 - 1/(intrinsic c x θ)^2)*speed c x*speed c (x+θ))
+      = 4*speed c x/Arc.total (speed c)+(∫ θ in -π..π, regular γ x θ) := by
+    let s (t : ℝ) := speed c (x+t)
+    have h₀ : s 0 = speed c x := by simp [s]
+    have hl : Arc.total s = Arc.total (speed c) := by
+      unfold Arc.total s; simp_rw [add_comm x]; exact integral_translate (speed_periodic hc) x
+    obtain ⟨hi,hcorr⟩ := Arc.integral_correction (show ContDiff ℝ ∞ s from hs.comp (by fun_prop))
       (fun _ => hp _)
     have hi' : IntervalIntegrable (regular γ x) volume (-π) π := by
       apply ContinuousOn.intervalIntegrable_of_Icc hπ
       exact fun θ ht => ((smooth_regular (x := x) h ht).continuousAt.comp
         (f := fun v => (x,v)) (by fun_prop)).continuousWithinAt
-    rw [hl,h₀] at hc
-    rw [← hc,← intervalIntegral.integral_add hi hi']
+    rw [hl,h₀] at hcorr
+    rw [← hcorr,← intervalIntegral.integral_add hi hi']
     apply intervalIntegral.integral_congr_ae
     filter_upwards [show ∀ᵐ θ : ℝ, θ ≠ 0 by simp [ae_iff]] with θ hn
     intro _
-    rw [regular_eq h hn, raw,diff,show x+θ/2+θ/2 = x+θ by ring,add_sub_cancel_right,Arc.correction,h₀]
+    rw [regular_eq h hn, raw,diff,show x+θ/2+θ/2 = x+θ by ring,add_sub_cancel_right,Arc.correction,h₀,
+      ← heq]
     unfold intrinsic s; ring
   have hi : IntervalIntegrable (fun x => ∫ θ in -π..π, regular γ x θ) volume (-π) π := by
     apply ContinuousOn.intervalIntegrable_of_Icc hπ
@@ -274,6 +264,9 @@ theorem energy_eq_mobius {γ : ℝ → Space} (h : Knot γ) : energy γ = mobius
   simp_rw [he]
   rw [intervalIntegral.integral_add (((hs.continuous.intervalIntegrable _ _).const_mul _).div_const _) hi,
     intervalIntegral.integral_div, intervalIntegral.integral_const_mul, ← midpoint h,
-    show (∫ x in -π..π, speed γ x) = Arc.total (speed γ) from rfl, mul_div_cancel_right₀ _ ht.ne']
+    show (∫ x in -π..π, speed c x) = Arc.total (speed c) from rfl, mul_div_cancel_right₀ _ ht.ne']
+
+theorem energy_eq_mobius {γ : ℝ → Space} (h : Knot γ) : energy γ = mobius γ :=
+  energy_of_chords h h.2.1 (speed_smooth h) (fun x => norm_pos_iff.mpr (h.2.2.1 x).2) (fun _ _ => rfl)
 
 end KimKusner

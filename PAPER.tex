@@ -29,7 +29,7 @@
 \small Independent Researcher, Austria\\
 \small \href{https://orcid.org/0009-0005-7490-8446}{ORCID 0009-0005-7490-8446}
 \quad $\cdot$ \quad \href{https://aliuyar.dev/math/kim-kusner-torus-knot-instability/}{aliuyar.dev}}
-\date{19 December 2026}
+\date{20 December 2026 \quad $\cdot$ \quad Version 2.0}
 
 \begin{document}
 \maketitle
@@ -41,12 +41,13 @@ Fourier mode, using a mixed field instead for $(3,4)$. For $p\ge10$ we estimate
 the interaction between the two nearest strands and bound the remaining
 terms by the stationarity identity. For $3\le p\le9$ we give an integer
 interval certificate, including a uniform estimate for unbounded $q$.
+The Lean kernel checks the full result, including the finite inequalities.
 The stability question for $p=2$ is separate.
 \end{abstract}
 \noindent\small\textbf{MSC 2020.} 57K10, 49Q10. \quad
 \textbf{Keywords.} Torus knot, M\"obius energy, second variation.\par
-\noindent\textbf{Preprint and Lean sources.} \href{https://doi.org/10.5281/zenodo.25419116}{doi:\nolinkurl{10.5281/zenodo.25419116}} \quad $\cdot$ \quad \href{https://github.com/aliuyar1234/kim-kusner-torus-knot-instability-lean4}{Lean sources and C++20 certificate}.\par
-\noindent\textbf{Status.} Lean 4 proves the analytic reduction using standard axioms only; the finite interval check uses \texttt{native\_decide} and is independently verified by \texttt{check.cpp}. Independent human peer review is pending.\par\normalsize
+\noindent\textbf{Preprint and Lean sources.} \href{https://doi.org/10.5281/zenodo.25438922}{doi:\nolinkurl{10.5281/zenodo.25438922}} (supersedes \href{https://doi.org/10.5281/zenodo.25419116}{v1.0}) \quad $\cdot$ \quad \href{https://github.com/aliuyar1234/kim-kusner-torus-knot-instability-lean4}{Lean sources and C++20 certificate}.\par
+\noindent\textbf{Status.} Version 2.0 verifies the full proof, smooth ambient isotopy, stereographic invariance, and all 725,504 cell bounds inside the Lean 4.37.0 kernel using only the three standard axioms (no \texttt{native\_decide}). Independent human peer review is pending.\par\normalsize
 
 \section{Statement and conventions}
 Write $\mathbb T=\R/(2\pi\mathbb Z)$. For a smooth regular embedding
@@ -71,18 +72,21 @@ $r>0$ in the family
 At that radius there is a smooth family $\gamma_\eps$ of embeddings in
 $S^3$ with $\gamma_0=\Gamma(r)$, $E'(0)=0$ and $E''(0)<0$, where primes
 here denote derivatives along the family. In particular there are
-arbitrarily $C^2$-close smooth embeddings of the same ambient isotopy type
-with strictly smaller energy.
+arbitrarily $C^2$-close smooth embeddings of the same smooth ambient isotopy
+type with strictly smaller energy. The derivatives, $C^2$ descent and
+smooth ambient isotopy persist after stereographic projection to $\R^3$
+from any fixed pole outside $\gamma_0$.
 \end{theorem}
 
-The family is exactly \cite[(3.2)]{KK}. The proof of their Theorem~1
-selects a radius by minimization. On p.~2 they conjecture a stable local
-minimum for $p=2$ or $q=2$, adding ``but is not a minimizer otherwise.''
-They do not specify a topology there. We prove local descent in the
+Kim and Kusner use this family in \cite[(3.2)]{KK} and select $r$ by minimization
+in Theorem~1. On p.~2 they conjecture stability for $p=2$ or $q=2$, adding
+``but is not a minimizer otherwise.''
+
+They specify no topology. We prove local descent in the
 $C^2$ norm $\max_{0\le j\le2}\sup_t|\partial_t^j(\gamma_\eps-\gamma_0)|$,
 which also rules out a global minimum. Blatt et al.\ call the stability
 question open just after Corollary~1.7 in \cite[p.~5]{BGRM}. Their
-existence of other critical knots alone would not give this descent.
+existence theorem for other critical knots alone would not give this descent.
 Their range $|p|,|q|>2$ reduces to ours by conjugating or interchanging
 coordinates (the interchange replaces $r$ by $1/r$).
 Uniqueness within the radius family was suggested numerically
@@ -121,6 +125,17 @@ has length $|\theta|\int_{-1/2}^{1/2}s(t+x\theta)\dd x$.
 Away from the diagonal use compactness and injectivity. Thus we may take
 Taylor coefficients under the integrals in \eqref{reg} without ever
 differentiating a shorter-arc cutoff.
+
+Formula~\eqref{reg} also holds in $\R^3$ with $D=|\gamma_+-\gamma_-|^2/2$.
+Rotate the chosen pole to $(0,0,0,1)$ and set $g(X)=1-X_4$,
+$P(X)=(X_1,X_2,X_3)/g(X)$. For unit vectors away from the pole,
+\[
+ |P(X)-P(Y)|^2=\frac{|X-Y|^2}{g(X)g(Y)},\qquad
+ |(P\circ\gamma)'|=\frac{s}{g\circ\gamma}.
+\]
+The first identity follows by expansion and the second by taking a limit.
+Thus $s_+s_-/D$ is unchanged. The shorter arcs need not transform pointwise:
+their integrated correction in \eqref{reg} is the same for either speed.
 
 Write $\gamma=\Gamma(r)=(\sqrt A e^{ipt},\sqrt B e^{iqt})$, with
 $A=r^2/(1+r^2)$ and $B=1-A$. Define
@@ -515,31 +530,89 @@ The starting curve is regular and injective by coprimality. Both families
 are smooth into $S^3$ and converge in every $C^j$ norm. Embeddings of a
 compact manifold are open in $C^1$ (local injectivity by projection on a
 tangent direction, and compact separation away from the diagonal).
-Consequently the whole small parameter segment is an isotopy; it extends
-to an ambient isotopy by \cite[Ch.~8]{Hirsch}. Choosing $\eps$ small enough
-gives any prescribed $C^2$ tolerance. A fixed stereographic pole away from
-the initial curve stays off all these curves for small $\eps$.
+Consequently the whole small parameter segment is an isotopy.
+
+Here is an explicit ambient extension fixing a chosen pole $N$ off the
+initial curve (cf.\ \cite[Ch.~8]{Hirsch}). Extend
+$G(u,\gamma_0(t))=\gamma_u(t)$ smoothly to $\R\times\R^4$, with $G=0$
+outside $1/2<|X|<2$, and at $X=N$. Cover the curve by small open sets
+in this punctured annulus. On each use projection onto a tangent line
+to recover the local curve parameter smoothly, and substitute it into
+$\gamma_u$. Add the complement of the curve to the cover with local
+value zero. A smooth partition of unity combines these local extensions.
+Choose a smooth compactly supported $\tau$ equal to the identity
+on $[0,1]$. Put
+\[
+ M=X+G(\eps\tau(s),X)-G(0,X),\qquad
+ H_\eps(s,X)=\left(s,\frac{|X|}{|M|}M\right),
+\]
+using the identity near $X=0$. For $|\eps|$ small, $M$ stays nonzero
+on the annulus, and $H_\eps$ equals the identity outside a fixed compact
+set. Hence $\|D(H_\eps-\mathrm{id})\|<1/2$ uniformly for small $|\eps|$.
+The contraction principle gives a global inverse and the inverse function
+theorem makes it smooth. The map preserves time and radius, fixes $N$,
+and carries $\gamma_0(t)$ to $\gamma_{s\eps}(t)$ for $0\le s\le1$.
+Restrict to $S^3$ and conjugate by $P$ to get the smooth ambient isotopy
+in $\R^3$. Compactness and smoothness give any prescribed $C^2$ tolerance
+simultaneously in the two spaces; \eqref{reg} gives identical energies.
 \end{proof}
 
-\newpage
-\paragraph{Formal verification.}
-The accompanying Lean~4.37 project starts from \eqref{energy}.
-It proves uniqueness of the radius, descent for $p\ge10$, and the
-implication from one closed Boolean equality to descent for all the pairs
-in Theorem~\ref{main}, using only the standard axioms.
-\texttt{Audit.lean} spells out the latter statement, including ambient
-isotopy, without project definitions in the conclusion.
+\section{Formal verification and a second certificate}
+The Lean~4.37 theorem \texttt{KimKusner.instability} starts from
+\eqref{energy} and proves the descent in Theorem~\ref{main} with the
+energy derivatives and smooth ambient isotopies. The statement
+\texttt{originalQuestion} in \texttt{Audit.lean} expands the definitions
+for the standard pole, which misses every $\Gamma(r)$ since $r>0$.
+It includes existence and uniqueness. Neither statement assumes any
+numerical test. Lean reports only \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound} for each. The separate \texttt{C++} program in
+Appendix~\ref{source} supplies the table in Section~6; Lean does not use
+the program or its output.
 
-The Boolean checks the signs of Lemma~\ref{finite} using a second interval
-implementation with unbounded integers, scale $2^{26}$ and cosine bounds
-of degrees 16 and 18. The Lean proof covers the interval operations and
-their relation to the integrals. Only the evaluation of the Boolean in
-\texttt{Native.lean} uses \texttt{native\_decide}, which trusts the Lean
-compiler and runtime and records one additional axiom. The short program
-in Appendix~\ref{source} checks the signs separately and supplies the
-numerical margins in the table. Neither program calls the other.
-The accompanying \texttt{README.md} gives commands for both checks and
-for replaying the reduction with independent type checkers.
+\paragraph{Kernel computation.}
+Lean uses different brackets and meshes to prove the two slope signs and,
+except for $(3,4)$, the latitude sign on each bracket. It takes $c=10$
+for $p=3$ and $c=3$ otherwise, testing $q<cp$ individually and covering
+$0<h\le1/c$ by strips for each reduced residue. In the argument for
+\eqref{tailest} take $R_0=c\pi$, $u\ge 2c^2$, and replace $64$ by $c^2$.
+The compact mesh ends at
+$T=\min(q/p,c)$ in units of $\pi$ and has nodes
+\[
+ t_i=\frac{Ti}{i+2T(N-i)},\qquad 0\le i\le N.
+\]
+For $f=S,-S,H$, each cell supplies a natural number $n_{ji}$ such that
+$Q(t_{i+1}-t_i)f_j(\pi t)\le n_{ji}-10^4 Q$ throughout $t_i<t\le t_{i+1}$,
+where $Q=10^{12}$. Comparing the sum plus the scaled tail bound with
+$10^4 QpN$ therefore proves the sign. On central cells ending at or below
+$z=\pi/4$, the estimates $0\le S\le3/16$ and $-1\le H\le1/90+9\lambda^2/8$
+suffice. Elsewhere the bounds use unbounded natural numbers and Taylor
+polynomials of degrees 18 and 20. In all, 66 pairs and 40 strips require
+$725\,504$ weighted cell bounds. The metaprogram in \texttt{Checked.lean}
+suggests row totals. The kernel recomputes every row and checks the final
+strict inequalities, including the tails.
+
+\paragraph{An algebraic sign test for $(3,4)$.}
+On $44/100\le b\le45/100$ let $I_b(y)$ denote the expression in brackets
+in \eqref{mix}. Put $\Phi=16(1-b)P_3+9bP_4>0$ and $N_b=\Phi^3 I_b$,
+a polynomial. Positivity follows since $P_3,P_4$ have no common zero on
+$[0,2]$. Define
+\begin{align*}
+ Z(y)&=-2656y^6+7392y^5+29128y^4-163096y^3+292888y^2-237651y+74112,\\
+ W(b,y)&=(1-y)\Phi Z+(2y-y^2)(\Phi Z'-2\Phi' Z)-N_b-1,
+\end{align*}
+where primes denote $y$-derivatives. Then $W\ge0$ on the rectangle.
+To check, set $x=100b-44$ and successively take $y=t,(1+t)/2,(3+t)/2$
+for $0\le t\le1$. In the basis
+$x^i(1-x)^{3-i}t^j(1-t)^{10-j}$, the least coefficients of $W$ multiplied
+by $50000,1600000,1600000$, respectively, are
+$101969500,247233728,247233728$. These numbers follow by multiplying
+each monomial $x^i t^j$ by $(x+(1-x))^{3-i}(t+(1-t))^{10-j}$ and collecting
+terms. The three identities are in \texttt{Comparison.lean}. Hence
+\[
+ \frac{\mathrm d}{\mathrm d\theta}\left(\frac{\sin\theta\,Z(y)}{\Phi^2}\right)
+ = I_b(y)+\frac{1+W(b,y)}{\Phi^3}>I_b(y),\qquad y=1-\cos\theta.
+\]
+The primitive vanishes at both endpoints of $[0,\pi]$, so $\calM<0$.
 
 \paragraph{Provenance and scope.}
 AI assistance contributed to the argument, formalization, computations
@@ -560,11 +633,12 @@ Experimental Mathematics \textbf{2} (1993), no.~1, 1--9,
 \href{https://arxiv.org/abs/2605.12815}{arXiv:2605.12815} (2026).
 \end{thebibliography}
 
+\clearpage
 \appendix
 \section{Reproducible certificate}\label{source}
 Use the supplied \texttt{check.cpp}, reproduced below. With GCC on a 64-bit system use
 \texttt{g++ -std=c++20 -O3 check.cpp -o check} and run \texttt{./check}.
 The program checks the signs before it rounds the reported bounds.
-\lstinputlisting[basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,
+\lstinputlisting[basicstyle=\ttfamily\fontsize{8.6pt}{9.45pt}\selectfont,columns=fullflexible,keepspaces=true,
   upquote=true,showstringspaces=false,breaklines=true,language=C++,keywordstyle=\color{ink}]{check.cpp}
 \end{document}

@@ -45,9 +45,11 @@ theorem start (h : Field γ V L) : curve γ V 0 = γ := by
 theorem unit (h : Field γ V L) (e t : ℝ) : ‖curve γ V e t‖ = 1 := by
   rw [curve,norm_smul_of_nonneg (by positivity),inv_mul_cancel₀ (h.ne e t)]
 
-theorem knots (h : Field γ V L) : ∀ᶠ e in 𝓝 0, Knot (curve γ V e) := by
-  refine Regularization.near_knots h.smooth_curve (h.start.symm ▸ h.knot) ?_ h.unit
-  intro e t; simp only [curve, lift, h.periodic t, h.knot.2.1 t]
+theorem curve_periodic (h : Field γ V L) (e : ℝ) : Function.Periodic (curve γ V e) (2*π) := by
+  intro t; simp only [curve, lift, h.periodic t, h.knot.2.1 t]
+
+theorem knots (h : Field γ V L) : ∀ᶠ e in 𝓝 0, Knot (curve γ V e) :=
+  Regularization.near_knots h.smooth_curve (h.start.symm ▸ h.knot) h.curve_periodic h.unit
 
 private lemma velocity (h : Field γ V L) (e t : ℝ) :
     HasDerivAt (lift γ V e) (deriv γ t+e • deriv V t) t :=
